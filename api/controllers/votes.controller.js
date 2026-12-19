@@ -63,6 +63,14 @@ export async function resetVotes(req, res) {
 
 export async function saveVotes(req, res) {
     try {
+        const data = await getVotesData();
+        if (data === 'brak') {
+            logger('log', 'Brak danych!!!', 'saveVotes');
+            return res.status(410).send('brak danych');
+        }
+        if (!Array.isArray(data)) {
+            throw new Error('Nieprawidłowe dane głosowania z API!');
+        }
         if (await checkIfVLConVotes()) killPlayerForce();
         const files = await fs.promises.readdir('./mp3/7');
         if (files.length === 0) {
@@ -78,8 +86,6 @@ export async function saveVotes(req, res) {
                 logger('task', `Usunięto ${files[i]}`, 'saveVotes');
             }
         }
-        const data = await getVotesData();
-        if (data === 'brak') return logger('log', 'Brak danych!!!', 'saveVotes');
         for (let i in data) {
             if (data[i].uSongs && data[i].uSongs.url) {
                 await downloader(data[i].uSongs.url, true);
@@ -102,6 +108,14 @@ export async function saveVotes(req, res) {
 export async function downloadVotes(req, res) {
     try {
         const { date } = req.query;
+        const data = await getVotesData(undefined, date);
+        if (data === 'brak') {
+            logger('log', 'Brak danych!!!', 'downloadVotes')
+            return res.status(410).send('brak danych');
+        }
+        if (!Array.isArray(data)) {
+            throw new Error('Nieprawidłowe dane głosowania z API!');
+        }
         if (await checkIfVLConVotes()) killPlayerForce();
         const files = await fs.promises.readdir('./mp3/7');
         if (files.length === 0) {
@@ -116,11 +130,6 @@ export async function downloadVotes(req, res) {
                 await fs.promises.unlink(path.join('./mp3/7', files[i]));
                 logger('task', `Usunięto ${files[i]}`, 'downloadVotes');
             }
-        }
-        const data = await getVotesData(undefined, date);
-        if (data === 'brak') {
-            logger('log', 'Brak danych!!!', 'downloadVotes')
-            return res.status(410).send('brak danych');
         }
         for (let i in data) {
             await downloader(data[i].uSongs.url, true);

@@ -31,7 +31,10 @@ async function getVotesData(force, data) {
         }
         
         logger('verbose', 'Sprawdzanie czy jest internet...', 'getVotesData');
-        if (messageCounter) return logger('warn', 'Brak neta, pomijanie…', 'getVotesData');
+        if (messageCounter) {
+            logger('warn', 'Brak neta, pomijanie…', 'getVotesData');
+            throw new Error('Brak neta, nie można pobrać głosów bo się nida!');
+        }
         let date = new Date(); // dzisiaj
         date.setDate(date.getDate() - 1); // wczoraj
         date=date.toLocaleDateString('en-CA'); // YYYY-MM-DD
@@ -53,9 +56,15 @@ async function getVotesData(force, data) {
             }
         }
         logger('verbose', `Sprawdzanie czy JSON z API istnieje...`, 'getVotesData');
-        if (!res.data.playlist) return;
+        if (!Array.isArray(res.data?.playlist)) {
+            logger('error', 'Głosy nie zwróciły poprawnej listy playlist!1!!', 'getVotesData');
+            throw new Error('Nieprawidłowa odpowiedź API głosowania (brak tablicy playlist)');
+        }
         logger('verbose', `Sprawdzanie czy nie wymuszono zapisu pliku ${votesPath}...`, 'getVotesData');
-        if (force) return await download();
+        if (force) {
+            await download();
+            return res.data.playlist;
+        }
         logger('verbose', `Sprawdzanie czy JSON z API nie jest pusty...`, 'getVotesData');
         if (res.data.playlist.length === 0) {
             logger('verbose', yellow('JSON z API jest pusty!'), 'getVotesData');
@@ -76,6 +85,7 @@ async function getVotesData(force, data) {
             DebugSaveToFile('VotesConnector', 'getVotesData', 'error', error);
             logger('verbose', `Stacktrace został zrzucony do debug/`, 'getVotesData');
         }
+        throw error;
     }
 }
 

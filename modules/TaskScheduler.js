@@ -8,6 +8,7 @@ import {getVotesData} from "./VotesConnector.js";
 import { Mutex } from 'async-mutex';
 import {yellow} from 'colorette';
 import { playlistCache } from "../api/controllers/status.controller.js";
+import { DebugSaveToFile } from "./DebugMode.js";
 
 function taskNumber() {
     let n = 0;
@@ -71,12 +72,21 @@ function scheduleVotes(timeStart, timeEnd, id, i) {
 }
 
 async function downloadVotes() {
-    logger('verbose', 'Pobieranie danych z getVotesData', 'massSchedule - downloadVotes');
-    const data = await getVotesData();
-    playlistCache.delete("7"); // usuwanie cache dla playlisty 7, bo głosy się zmieniły
-    if (data === 'brak') {emptyVotes = true; return logger('log', 'Brak danych!!!', 'massSchedule - downloadVotes')}
-    for (let i in data) {
-        await downloader(data[i].uSongs.url, true);
+    try {
+        logger('verbose', 'Pobieranie danych z getVotesData', 'massSchedule - downloadVotes');
+        const data = await getVotesData();
+        playlistCache.delete("7"); // usuwanie cache dla playlisty 7, bo głosy się zmieniły
+        if (data === 'brak') {emptyVotes = true; return logger('log', 'Brak danych!!!', 'massSchedule - downloadVotes')}
+        if (!Array.isArray(data)) return logger('warn', 'Nieprawidłowe dane z getVotesData, pomijanie pobierania głosów...', 'massSchedule - downloadVotes');
+        for (let i in data) {
+            await downloader(data[i].uSongs.url, true);
+        }
+    } catch (e) {
+        logger('error', `Błąd podczas pobierania głosów w schedulerze: ${e.message || e}`, 'massSchedule - downloadVotes');
+        if (global.debugmode === true) {
+            DebugSaveToFile('TaskScheduler', 'downloadVotes', 'catched_error', e);
+            logger('verbose', `Stacktrace został zrzucony do debug/`, 'massSchedule - downloadVotes');
+        }
     }
 }
 
