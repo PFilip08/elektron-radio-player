@@ -134,12 +134,16 @@ export async function checkCopyFromArchive(req, res) {
         if (!subfolderName) {
             return res.status(400).send('Nie podano nazwy podkatalogu!');
         }
+        if (clearFolder !== undefined && typeof clearFolder !== 'boolean') {
+            logger('warn', `Nieprawidłowy typ clearFolder (${typeof clearFolder}) od IP: ${sterylizatorIP(req.connection.remoteAddress)}`, 'LocalAPI - checkCopyFromArchive');
+            return res.status(400).send('Nieprawidłowy parametr clearFolder (wymagana wartość logiczna)!');
+        }
         const secuCheck = pathSecurityChecker(subfolderName, archdir);
         if (secuCheck.includes('_ATTEMPT')) {
             logger('warn', `Próba kopiowania z archiwum z niebezpieczną ścieżką! Funkcja wykryła naruszenie: ${secuCheck} od IP: ${sterylizatorIP(req.connection.remoteAddress)}`, 'LocalAPI - checkCopyFromArchive');
             return res.status(403).send('Niebezpieczna ścieżka!');
         }
-        const result = await copyFromArchiveToSix(subfolderName, clearFolder || false);
+        const result = await copyFromArchiveToSix(subfolderName, clearFolder === true);
         return res.status(200).json(result);
     } catch (e) {
         logger('verbose', 'Wystąpił błąd podczas kopiowania z archiwum', 'LocalAPI - checkCopyFromArchive');
@@ -158,11 +162,18 @@ export async function movePlaylist(req, res) {
         if (Number.isNaN(playlistId)) {
              return res.status(400).send('Nieprawidłowy ID playlisty!');
         }
-        const userNotice = req.body.userNotice?.toString() || null;
-        const secuCheck = pathSecurityChecker(playlistId.toString(), archdir);
-        if (getPlaylistName(playlistId) === playlistId) {
+        const playlistName = getPlaylistName(playlistId);
+        if (playlistName === playlistId) {
             return res.status(400).send('Nieprawidłowy ID playlisty!');
         }
+        const rawNotice = req.body.userNotice !== undefined && req.body.userNotice !== null ? req.body.userNotice.toString().trim() : '';
+        const userNotice = rawNotice.length > 0 ? rawNotice : null;
+        if (userNotice && (/[\\/\0]/.test(userNotice) || userNotice.includes('..'))) {
+            logger('warn', `Próba przenoszenia playlisty z niebezpiecznym dopiskiem userNotice od IP: ${sterylizatorIP(req.connection.remoteAddress)}`, 'LocalAPI - movePlaylist');
+            return res.status(403).send('Niebezpieczna ścieżka!');
+        }
+        const targetFolderName = userNotice ? `${playlistId}-${playlistName}-${userNotice}` : `${playlistId}-${playlistName}`;
+        const secuCheck = pathSecurityChecker(targetFolderName, archdir);
         if (secuCheck.includes('_ATTEMPT')) {
             logger('warn', `Próba przenoszenia playlisty do archiwum z niebezpieczną ścieżką! Funkcja wykryła naruszenie: ${secuCheck} od IP: ${sterylizatorIP(req.connection.remoteAddress)}`, 'LocalAPI - movePlaylist');
             return res.status(403).send('Niebezpieczna ścieżka!');

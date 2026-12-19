@@ -89,7 +89,11 @@ async function downloadSong(url, votes, path2) {
                 resolve(stdout);
             });
         });
-        await copyToArchive(`${path}${file}.mp3`);
+        const archiveResult = await copyToArchive(`${path}${file}.mp3`);
+        if (!archiveResult?.ok) {
+            logger('warn', `Pobrano, ale nie udało się skopiować do archiwum: ${archiveResult?.error}`, 'downloadSong');
+            return `Pobrano! OwO (ale bez kopii w archiwum: ${archiveResult?.error})`;
+        }
         logger('log', 'Pobrano :>', 'downloadSong');
         return "Pobrano! OwO";
     } catch (e) {
@@ -119,6 +123,7 @@ async function downloadPlaylist(url, path2) {
             let song = await getTrackInfo(data.tracks[i]);
             logger('log', `Pobieranie: ${song.name + ' by: ' + song.artists.join(', ')}`, 'downloadPlaylist');
         }
+        let archiveErrors = 0;
         const playlist = await spotify.downloadPlaylist(url)
         for (let i in playlist) {
             let song = await getTrackInfo(data.tracks[i]);
@@ -156,7 +161,12 @@ async function downloadPlaylist(url, path2) {
                     resolve(stdout);
                 });
             });
-            await copyToArchive(`${path}${dir}/${file}.mp3`);
+            const archiveResult = await copyToArchive(`${path}${dir}/${file}.mp3`);
+            if (!archiveResult?.ok) archiveErrors++;
+        }
+        if (archiveErrors > 0) {
+            logger('warn', `Pobrano playlistę, ale ${archiveErrors} plików nie udało się skopiować do archiwum!`, 'downloadPlaylist');
+            return `Pobrano! OwO (ale ${archiveErrors} plików bez kopii w archiwum)`;
         }
         logger('log', 'Pobrano :>', 'downloadPlaylist');
         return "Pobrano! OwO";
@@ -182,6 +192,7 @@ async function downloadAlbum(url, path2) {
             let song = await getTrackInfo(data.tracks[i]);
             logger('log', `Pobieranie: ${song.name + ' by: ' + song.artists.join(', ')}`, 'downloadAlbum');
         }
+        let archiveErrors = 0;
         const album = await spotify.downloadAlbum(url);
         for (let i in album) {
             let song = await getTrackInfo(data.tracks[i]);
@@ -215,7 +226,12 @@ async function downloadAlbum(url, path2) {
                     resolve(stdout);
                 });
             });
-            await copyToArchive(`${path}${dir}/${file}.mp3`);
+            const archiveResult = await copyToArchive(`${path}${dir}/${file}.mp3`);
+            if (!archiveResult?.ok) archiveErrors++;
+        }
+        if (archiveErrors > 0) {
+            logger('warn', `Pobrano album, ale ${archiveErrors} plików nie udało się skopiować do archiwum!`, 'downloadAlbum');
+            return `Pobrano! OwO (ale ${archiveErrors} plików bez kopii w archiwum)`;
         }
         logger('log', 'Pobrano :>', 'downloadAlbum');
         return "Pobrano! OwO";
@@ -415,7 +431,11 @@ async function downloadYT(url, votes, path2, override) {
                 resolve(stdout);
             });
         });
-        await copyToArchive(filePath);
+        const archiveResult = await copyToArchive(filePath);
+        if (!archiveResult?.ok) {
+            logger('warn', `Pobrano, ale nie udało się skopiować do archiwum: ${archiveResult?.error}`, 'downloadYT');
+            return `Pobrano! OwO (ale bez kopii w archiwum: ${archiveResult?.error})`;
+        }
         logger('log', 'Pobrano :>', 'downloadYT');
         return "Pobrano! OwO"
 

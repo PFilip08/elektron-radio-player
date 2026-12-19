@@ -5,6 +5,7 @@ import * as path from "node:path";
 import {yellow} from "colorette";
 import {getPlaylistName} from "./MusicPlayer.js";
 import {DebugSaveToFile} from './DebugMode.js';
+import {pathSecurityChecker} from "./Other.js";
 
 const archdir = process.env.ARCHIVE_DIR || './mp3/Archive';
 
@@ -49,11 +50,14 @@ async function copyToArchive(path_to_copy) {
             const file = path_to_copy.split('/').pop();
             const destPath = `${archdir}/${file}`;
             logger('verbose', `Sprawdzanie czy plik ${file} już istnieje w archiwum`, 'copyToArchive');
-            if (fs.existsSync(destPath)) return logger('log', `Plik ${path_to_copy} istnieje w archiwum.`, 'copyToArchive');
+            if (fs.existsSync(destPath)) {
+                logger('log', `Plik ${path_to_copy} istnieje w archiwum.`, 'copyToArchive');
+                return { ok: true, skipped: true };
+            }
             logger('verbose', `Kopiowanie pliku ${file} do archiwum`, 'copyToArchive');
             await fs.promises.copyFile(path_to_copy, destPath);
             logger('log', `Skopiowano plik ${path_to_copy} do archiwum.`, 'copyToArchive');
-            return;
+            return { ok: true };
         }
         logger('verbose', 'Ścieżka jest katalogiem, odczytywanie plików', 'copyToArchive');
         const files = await fs.promises.readdir(path_to_copy);
@@ -75,12 +79,14 @@ async function copyToArchive(path_to_copy) {
                 logger('warn', `Nie można skopiować ${file}, ponieważ nie jest to plik.`, 'copyToArchive');
             }
         }
+        return { ok: true };
     } catch (err) {
         logger('error', `Błąd podczas kopiowania do archiwum (${path_to_copy}): ${err.message}`, 'copyToArchive');
         if (global.debugmode === true) {
             DebugSaveToFile('ArchiveModule', 'copyToArchive', 'catched_error', err);
             logger('verbose', `Stacktrace został zrzucony do /debug`, 'copyToArchive');
         }
+        return { ok: false, error: err.message };
     }
 }
 
@@ -321,6 +327,7 @@ function getArchiveSubfolders() {
 
 async function copyFromArchiveToSix(subfolderName, clearFolder = false) {
     logger('verbose', `Kopiowanie z archiwum/${subfolderName} do playlisty 6`, 'copyFromArchiveToSix');
+    const shouldClear = clearFolder === true;
     const sourceDir = path.join(archdir, subfolderName);
     const targetDir = './mp3/6';
     try {
@@ -329,16 +336,18 @@ async function copyFromArchiveToSix(subfolderName, clearFolder = false) {
         logger('error', `Podkatalog ${subfolderName} nie istnieje w archiwum`, 'copyFromArchiveToSix');
         throw new Error(`Podkatalog ${subfolderName} nie istnieje w archiwum`);
     }
+    const files = await fs.promises.readdir(sourceDir);
+    const mp3Files = files.filter(file => path.extname(file).toLowerCase() === '.mp3');
     const existingFiles = (await fs.promises.readdir(targetDir)).filter(f => path.extname(f).toLowerCase() === '.mp3');
     const hasExistingFiles = existingFiles.length > 0;
-    if (hasExistingFiles && !clearFolder) {
+    if (hasExistingFiles && !shouldClear) {
         logger('verbose', `Folder 6 zawiera ${existingFiles.length} plików`, 'copyFromArchiveToSix');
         return {
             needsConfirmation: true,
             existingFilesCount: existingFiles.length
         };
     }
-    if (clearFolder && hasExistingFiles) {
+    if (shouldClear && hasExistingFiles) {
         logger('verbose', `Usuwanie ${existingFiles.length} plików z folderu 6`, 'copyFromArchiveToSix');
         for (const file of existingFiles) {
             const filePath = path.join(targetDir, file);
@@ -346,8 +355,6 @@ async function copyFromArchiveToSix(subfolderName, clearFolder = false) {
         }
         logger('log', `Wyczyszczono folder playlisty 6 (${existingFiles.length} plików)`, 'copyFromArchiveToSix');
     }
-    const files = await fs.promises.readdir(sourceDir);
-    const mp3Files = files.filter(file => path.extname(file).toLowerCase() === '.mp3');
     logger('verbose', `Kopiowanie ${mp3Files.length} plików MP3`, 'copyFromArchiveToSix');
     let copiedCount = 0;
     let errors = [];
@@ -399,6 +406,11 @@ async function movePlaylistToArchive(playlistId, userNotice = null) {
         folderName = `${playlistId}-${playlistName}-${userNotice}`;
     } else {
         folderName = `${playlistId}-${playlistName}-${dateTimeStr}`;
+    }
+    const secuCheck = pathSecurityChecker(folderName, archdir);
+    if (secuCheck.includes('_ATTEMPT')) {
+        logger('error', `Próba zapisu poza katalog archiwum (${secuCheck}): ${folderName}`, 'movePlaylistToArchive');
+        throw new Error('Niebezpieczna ścieżka folderu archiwum!');
     }
     const targetDir = path.join(archdir, folderName);
     logger('verbose', `Tworzenie folderu: ${targetDir}`, 'movePlaylistToArchive');

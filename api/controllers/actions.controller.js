@@ -161,7 +161,7 @@ export async function delFiles(req, res) {
             return res.status(400).send('Nie podano ścieżki do pliku!');
         }
         const path = `./mp3/${req.query.path}/`;
-        const secuCheck = pathSecurityChecker(path);
+        const secuCheck = pathSecurityChecker(req.query.path);
         if (secuCheck.includes('_ATTEMPT')) {
             logger('warn', `Próba usunięcia pliku z niebezpieczną ścieżką! Funkcja wykryła naruszenie: ${secuCheck} od IP: ${sterylizatorIP(req.connection.remoteAddress)}`, 'LocalAPI - delFiles');
             return res.status(403).send('Niebezpieczna ścieżka!');
@@ -186,8 +186,7 @@ export async function normalize(req, res) {
             return res.status(400).send('Nie podano ścieżki do playlisty!');
         }
         const pathDir = './mp3/';
-        const fullPath = pathDir + String(playlist);
-        const secuCheck = pathSecurityChecker(fullPath);
+        const secuCheck = pathSecurityChecker(String(playlist));
         if (secuCheck.includes('_ATTEMPT')) {
             logger('warn', `Próba normalizacji plików z niebezpieczną ścieżką! Funkcja wykryła naruszenie: ${secuCheck} od IP: ${sterylizatorIP(req.connection.remoteAddress)}`, 'LocalAPI - normalize');
             return res.status(511).send('a dzie masło roota?!?!1');
