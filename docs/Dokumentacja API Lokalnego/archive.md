@@ -265,7 +265,7 @@ Ten endpoint kopiuje pliki z wybranego podkatalogu archiwum do folderu playlisty
 - **Endpoint:** `/archive/copyFromArchive`
 - **Parametry body:**
   - `subfolderName` - Parametr wymagany, nazwa podkatalogu w archiwum.
-  - `clearFolder` - Parametr opcjonalny (boolean), jeśli zostanie ustawiony na `true`, to folder playlisty 6 zostanie wyczyszczony przed skopiowaniem plików.
+  - `clearFolder` - Parametr opcjonalny (wyłącznie wartość logiczna boolean), jeśli zostanie ustawiony na `true`, to folder playlisty 6 zostanie wyczyszczony przed skopiowaniem plików (po wcześniejszym odczytaniu zawartości katalogu źródłowego).
 
 ### Response
 
@@ -302,6 +302,12 @@ W przypadku gdy parametr `subfolderName` nie został podany bądź będzie pusty
 - **Kod statusu:** 400
 - **Typ:** text/html
 - **Treść:** `Nie podano nazwy podkatalogu!`
+
+W przypadku gdy parametr `clearFolder` został podany, ale nie jest wartością logiczną (np. string `"false"`):
+
+- **Kod statusu:** 400
+- **Typ:** text/html
+- **Treść:** `Nieprawidłowy parametr clearFolder (wymagana wartość logiczna)!`
 
 W przypadku gdy użytkownik próbował podać ścieżkę, która by uciekła poza folder archiwum:
 
@@ -395,7 +401,7 @@ Ten endpoint przenosi wskazaną playlistę do nowego podfolderu w archiwum.
 - **Endpoint:** `/archive/movePlaylist`
 - **Parametry body:**
   - `playlistId` - Parametr wymagany, ID playlisty do przeniesienia.
-  - `userNotice` - Parametr opcjonalny, dopisek użytkownika dodawany do nazwy folderu w archiwum.
+  - `userNotice` - Parametr opcjonalny, dopisek użytkownika dodawany do nazwy folderu w archiwum (musi być pojedynczym segmentem nazwy — bez `/`, `\`, `..` oraz `\0`, w przeciwnym wypadku zwracane jest `403`).
 
 ### Response
 

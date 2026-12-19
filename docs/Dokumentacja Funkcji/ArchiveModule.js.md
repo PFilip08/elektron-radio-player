@@ -10,8 +10,9 @@ Gdy katalog istnieje, funkcja odczytuje listę plików w archiwum. Jeżeli archi
 Funkcja przyjmuje jeden argument, którym jest `path_to_copy`, czyli ścieżka do pojedynczego pliku lub całego folderu z plikami mp3, które mają zostać skopiowane do archiwum.
 
 Na początku funkcja sprawdza, czy podana ścieżka prowadzi do pojedynczego pliku:
-- Jeżeli jest to pojedynczy plik, to wyciąga samą nazwę pliku i sprawdza, czy taki plik już istnieje w folderze archiwum. Jeżeli istnieje, to wyświetla loga o tym, że plik jest już w archiwum i kończy działanie. Jeżeli nie istnieje, to kopiuje plik do archiwum i wyświetla loga o skopiowaniu pliku.
-- Jeżeli podana ścieżka jest katalogiem, to funkcja odczytuje wszystkie pliki w tym katalogu i w pętli dla każdego pliku sprawdza, czy jest on plikiem i czy nie ma go już w archiwum, po czym kopiuje brakujące pliki do katalogu archiwum.
+- Jeżeli jest to pojedynczy plik, to wyciąga samą nazwę pliku i sprawdza, czy taki plik już istnieje w folderze archiwum. Jeżeli istnieje, to wyświetla loga o tym, że plik jest już w archiwum i zwraca `{ ok: true, skipped: true }`. Jeżeli nie istnieje, to kopiuje plik do archiwum, wyświetla loga o skopiowaniu pliku i zwraca `{ ok: true }`.
+- Jeżeli podana ścieżka jest katalogiem, to funkcja odczytuje wszystkie pliki w tym katalogu i w pętli dla każdego pliku sprawdza, czy jest on plikiem i czy nie ma go już w archiwum, po czym kopiuje brakujące pliki do katalogu archiwum i zwraca `{ ok: true }`.
+- W przypadku błędu podczas kopiowania funkcja loguje błąd (i zrzuca go w trybie debugowania) oraz zwraca `{ ok: false, error: '<komunikat błędu>' }`.
 
 ## Tryb Debugowania
 
@@ -142,9 +143,9 @@ Funkcja ta służy do kopiowania utworów z wybranego podfolderu w archiwum do p
 Przyjmuje ona dwa argumenty:
 
 - `subfolderName` - nazwa podkatalogu w archiwum
-- `clearFolder` - zmienna typu boolean (domyślnie `false`), która określa, czy wyczyścić folder playlisty 6 przed skopiowaniem plików
+- `clearFolder` - zmienna typu boolean (domyślnie `false`), która określa, czy wyczyścić folder playlisty 6 przed skopiowaniem plików (funkcja wymaga jawnej wartości logicznej `true`, ignorując np. string `"false"`)
 
-Na początku funkcja sprawdza, czy podany podkatalog istnieje w archiwum. Następnie sprawdza, czy w folderze `./mp3/6` znajdują się już jakieś pliki mp3.
+Na początku funkcja sprawdza, czy podany podkatalog istnieje w archiwum i odczytuje z niego listę plików mp3 (jeszcze przed ewentualnym czyszczeniem playlisty 6). Następnie sprawdza, czy w folderze `./mp3/6` znajdują się już jakieś pliki mp3.
 Jeżeli w folderze `./mp3/6` są już pliki, a argument `clearFolder` jest ustawiony na `false`, to funkcja nie kopiuje jeszcze plików, tylko zwraca object z informacją, że wymagane jest potwierdzenie:
 
 ```object
@@ -171,7 +172,7 @@ Funkcja ta przenosi całą playlistę z folderu `./mp3/{playlistId}` do osobnego
 Przyjmuje ona dwa argumenty:
 
 - `playlistId` - id playlisty, którą chcemy przenieść do archiwum
-- `userNotice` - opcjonalny dopisek użytkownika do nazwy tworzonego folderu
+- `userNotice` - opcjonalny dopisek użytkownika do nazwy tworzonego folderu (musi być pojedynczym segmentem nazwy — niedozwolone znaki `/`, `\`, `..`, `\0` lub naruszenie `pathSecurityChecker()` powodują rzucenie błędu przed utworzeniem katalogu)
 
 Na początku funkcja sprawdza, czy folder playlisty istnieje oraz czy nie jest pusty. Jeżeli w playliście nie ma żadnych plików mp3, to funkcja wyświetla ostrzeżenie i zwraca stringa z informacją, że playlista jest pusta.
 Jeżeli pliki istnieją, to funkcja pobiera nazwę playlisty przez [`getPlaylistName()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicPlayer.js.md#getplaylistname) i tworzy w archiwum nowy folder o nazwie `{playlistId}-{playlistName}-{userNotice}` (a jeżeli `userNotice` nie zostało podane, to zamiast niego wstawia aktualną datę i godzinę w formacie `YYYY-MM-DD-HH-MM`).

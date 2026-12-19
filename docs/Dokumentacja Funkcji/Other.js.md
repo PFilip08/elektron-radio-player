@@ -55,6 +55,9 @@ W zależności od tego, co wykryje funkcja, zwraca ona odpowiedniego stringa:
 
 !["Jak wygląda log z funkcji pathSecurityChecker mówiący o wykryciu próby ucieczki z katalogu mp3/"](https://i.imgur.com/M35ItME.png)
 
+- ``SYMLINK_EXIT_ATTEMPT`` - gdy rzeczywista ścieżka na dysku (rozwiązana przez `fs.realpathSync` dla najbliższego istniejącego katalogu) wskazuje przez dowiązanie symboliczne poza chroniony katalog
+- ``REALPATH_ERROR_ATTEMPT`` - gdy podczas sprawdzania rzeczywistej ścieżki na dysku wystąpił błąd systemu plików
+
 Jeżeli ścieżka zawiera "dwukropki" zwraca komunikat:
 
 !["Jak wygląda log z funkcji pathSecurityChecker mówiący o wykryciu dwukropków"](https://i.imgur.com/mFFUhWT.png)
@@ -81,6 +84,8 @@ Przed sprawdzeniem, czy ścieżka nie wiedzie do ucieczki z katalogu ``mp3/`` zw
 Przed sprawdzeniem, czy ścieżka nie zawiera "dwukropków" zwraca komunikat:
 
 !["Jak wygląda log z funkcji pathSecurityChecker mówiący o rozpoczęciu sprawdzania, czy ścieżka nie zawiera dwukropków w trybie debugowania"](https://i.imgur.com/hJRlf6q.png)
+
+W przypadku błędu podczas sprawdzania rzeczywistej ścieżki (`realpathSync`) błąd zostaje zapisany przez [`DebugSaveToFile()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/DebugMode.js.md#debugsavetofile) w lokalizacji ``debug/Other/pathSecurityChecker/catched_error.txt``.
 
 # killVLCatStartup()
 

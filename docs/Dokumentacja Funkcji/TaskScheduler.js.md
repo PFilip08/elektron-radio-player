@@ -115,6 +115,11 @@ Natomiast gdy wybije godzina `timeEnd`, zadanie zatrzymuje muzykę funkcją [`pa
 Funkcja ta nie przyjmuje żadnych argumentów i służy do pobrania piosenek z głosowania.
 Na początku dzwoni do funkcji [`getVotesData()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/VotesConnector.js.md#getvotesdata) i czyści cache dla playlisty 7.
 Jeżeli funkcja [`getVotesData()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/VotesConnector.js.md#getvotesdata) zwróci stringa `'brak'`, to ustawia zmienną `emptyVotes` na `true`, wyświetla loga o braku danych i kończy działanie. W przeciwnym wypadku w pętli przekazuje link każdej piosenki do funkcji [`downloader()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicDownloader.js.md#downloader) z włączoną flagą głosów.
+Jeżeli [`getVotesData()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/VotesConnector.js.md#getvotesdata) rzuci błąd (np. awaria API głosowania lub brak internetu), funkcja łapie wyjątek lokalnie i loguje błąd, żeby nie przerwać działania [`massSchedule()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/TaskScheduler.js.md#massschedule).
+
+## Tryb Debugowania
+
+W przypadku błędu podczas pobierania głosów w schedulerze błąd zostaje zapisany przez funkcję [`DebugSaveToFile()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/DebugMode.js.md#debugsavetofile) w lokalizacji `debug/TaskScheduler/downloadVotes/catched_error.txt`.
 
 # scheduleMinorTasks()
 

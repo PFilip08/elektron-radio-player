@@ -213,7 +213,7 @@ curl -X POST "http://localhost:8080/votes/reset"
 
 ### Opis
 
-Ten endpoint czyści folder `./mp3/7` (a jeżeli VLC aktualnie gra z głosów, to ubija je siłowo) i na nowo pobiera pliki mp3 na podstawie głosów.
+Ten endpoint najpierw pobiera i sprawdza głosy przez `getVotesData()`, a dopiero po poprawnym pobraniu danych czyści folder `./mp3/7` (jeżeli VLC aktualnie gra z głosów, to ubija je siłowo) i na nowo pobiera pliki mp3 na podstawie głosów.
 
 ### Request
 
@@ -228,7 +228,13 @@ W przypadku powodzenia zwracany jest:
 - **Typ:** text/html
 - **Treść:** `ok`
 
-W przypadku błędu podczas zapisywania głosów zwracany jest:
+W przypadku gdy API nie zwróciło żadnych głosów do pobrania:
+
+- **Kod statusu:** 410
+- **Typ:** text/html
+- **Treść:** `brak danych`
+
+W przypadku błędu podczas zapisywania głosów (lub awarii zewnętrznego API głosowania — wtedy folder `./mp3/7` nie jest czyszczony) zwracany jest:
 
 - **Kod statusu:** 500
 - **Typ:** text/html
@@ -244,7 +250,7 @@ curl -X POST "http://localhost:8080/votes/save"
 
 ### Opis
 
-Ten endpoint czyści folder `./mp3/7` i pobiera piosenki z głosowania dla podanej daty.
+Ten endpoint najpierw pobiera i sprawdza głosy z głosowania dla podanej daty, a dopiero po poprawnym pobraniu danych czyści folder `./mp3/7` (ubijając VLC, jeśli gra z głosów) i pobiera piosenki.
 
 ### Request
 

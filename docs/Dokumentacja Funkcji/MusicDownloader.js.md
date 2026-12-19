@@ -36,13 +36,15 @@ Po pobraniu pliku w konsoli wyświetli się poniższy komunikat:
 
 !["Jak wygląda komunikat końcowy o pobraniu pliku z funkcji downloadSong"](https://i.imgur.com/3PYBkvD.png)
 
+Po normalizacji przez `mp3gain` funkcja kopiuje utwór do archiwum przez [`copyToArchive()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ArchiveModule.js.md#copytoarchive) i sprawdza wynik tej operacji. Jeśli kopiowanie do archiwum się nie powiedzie, loguje ostrzeżenie i zwraca komunikat o częściowym powodzeniu (`Pobrano! OwO (ale bez kopii w archiwum: ...)`).
+
 # downloadPlaylist()
 
-Funkcja ta pobiera playlistę muzyczną. Działa na takiej samej zasadzie co funkcja [`downloadSong()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicDownloader.js.md#downloadsong).
+Funkcja ta pobiera playlistę muzyczną. Działa na takiej samej zasadzie co funkcja [`downloadSong()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicDownloader.js.md#downloadsong). Jeżeli dla części utworów kopiowanie do archiwum nie powiedzie się, funkcja zwraca komunikat o częściowym powodzeniu z liczbą nieudanych kopii.
 
 # downloadAlbum()
 
-Funkcja ta pobiera cały album muzyczny ze Spotify. Działa na takiej samej zasadzie co funkcja [`downloadPlaylist()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicDownloader.js.md#downloadplaylist) oraz [`downloadSong()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicDownloader.js.md#downloadsong), tworząc podfolder o wysterylizowanej przez [`sterylizator()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/Other.js.md#sterylizator) nazwie albumu, sprawdzając czy utwory nie istnieją już na dysku lub w archiwum, a po pobraniu normalizując każdy utwór przy pomocy `mp3gain` i kopiując go do archiwum.
+Funkcja ta pobiera cały album muzyczny ze Spotify. Działa na takiej samej zasadzie co funkcja [`downloadPlaylist()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicDownloader.js.md#downloadplaylist) oraz [`downloadSong()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicDownloader.js.md#downloadsong), tworząc podfolder o wysterylizowanej przez [`sterylizator()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/Other.js.md#sterylizator) nazwie albumu, sprawdzając czy utwory nie istnieją już na dysku lub w archiwum, a po pobraniu normalizując każdy utwór przy pomocy `mp3gain` i kopiując go do archiwum (w razie błędów archiwizacji zwraca komunikat o częściowym powodzeniu z liczbą nieudanych kopii).
 
 # getTrackInfo()
 
@@ -81,7 +83,7 @@ Przyjmuje ona cztery argumenty:
 Na początku funkcja pobiera dane o filmie przez funkcję [`getYTInfo()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicDownloader.js.md#getytinfo).
 Jeżeli nie został włączony `override`, a kategoria filmu na YouTube jest inna niż `Music`, to funkcja sprawdza, czy kategoria to `Entertainment` lub `Gaming`. Jeżeli jest to inna kategoria, to funkcja przerywa pobieranie i zwraca komunikat o złej kategorii. Natomiast dla kategorii `Entertainment` i `Gaming` funkcja sprawdza jeszcze, czy w tytule lub opisie znajdują się słowa kluczowe związane z muzyką oraz czy film nie trwa dłużej niż 600 sekund (10 minut).
 Następnie funkcja sprawdza, czy plik nie istnieje już w folderze docelowym albo w archiwum (jeżeli jest w archiwum, to kopiuje go przez [`copyFromArchive()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ArchiveModule.js.md#copyfromarchive)).
-Gdy pliku nie ma, pobiera strumień audio do pliku tymczasowego, dociąga miniaturkę z YouTube i przy użyciu `Ffmpeg` konwertuje plik do `.mp3` razem z metadanymi i okładką. Po zapisaniu pliku normalizuje głośność przy pomocy `mp3gain` i kopiuje gotowy plik do archiwum funkcją [`copyToArchive()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ArchiveModule.js.md#copytoarchive).
+Gdy pliku nie ma, pobiera strumień audio do pliku tymczasowego, dociąga miniaturkę z YouTube i przy użyciu `Ffmpeg` konwertuje plik do `.mp3` razem z metadanymi i okładką. Po zapisaniu pliku normalizuje głośność przy pomocy `mp3gain` i kopiuje gotowy plik do archiwum funkcją [`copyToArchive()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ArchiveModule.js.md#copytoarchive) — jeśli kopiowanie do archiwum się nie uda, zwraca komunikat o częściowym powodzeniu (`Pobrano! OwO (ale bez kopii w archiwum: ...)`).
 
 ## Tryb Debugowania
 
