@@ -97,6 +97,31 @@ function pathSecurityChecker(filepath, defendingFolder = 'mp3') {
         logger('warn', yellow(`Próba wyjścia poza katalog ${defendingFolder}!!!`), 'pathSecurityChecker');
         return 'ROOT_EXIT_ATTEMPT';
     }
+    logger('verbose', 'Sprawdzanie rzeczywistej ścieżki na dysku (symlinki)...', 'pathSecurityChecker');
+    try {
+        const realRoot = fs.existsSync(rootDirectory) ? fs.realpathSync(rootDirectory) : rootDirectory;
+        let currentPath = resolvedPath;
+        while (!fs.existsSync(currentPath)) {
+            const parentPath = path.dirname(currentPath);
+            if (parentPath === currentPath) break;
+            currentPath = parentPath;
+        }
+        if (fs.existsSync(currentPath)) {
+            const realTarget = fs.realpathSync(currentPath);
+            const realRelative = path.relative(realRoot, realTarget);
+            if (realRelative === '..' || realRelative.startsWith(`..${path.sep}`) || path.isAbsolute(realRelative)) {
+                logger('warn', yellow(`Wykryto wyjście poza katalog ${defendingFolder} przez symlink!!!`), 'pathSecurityChecker');
+                return 'SYMLINK_EXIT_ATTEMPT';
+            }
+        }
+    } catch (e) {
+        logger('warn', yellow(`Błąd podczas sprawdzania rzeczywistej ścieżki (realpath): ${e.message}`), 'pathSecurityChecker');
+        if (global.debugmode === true) {
+            DebugSaveToFile('Other', 'pathSecurityChecker', 'catched_error', e);
+            logger('verbose', `Stacktrace został zrzucony do debug/`, 'pathSecurityChecker');
+        }
+        return 'REALPATH_ERROR_ATTEMPT';
+    }
     return 'NONE'
 }
 
