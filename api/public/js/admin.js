@@ -1,4 +1,42 @@
 const ekonfidentUri = '/security/confident';
+const powerTimers = {};
+
+function setPowerButtonsDisabled(plug, disabled) {
+    const onBtn = document.getElementById(`${plug}On`);
+    const offBtn = document.getElementById(`${plug}Off`);
+    if (onBtn) onBtn.disabled = disabled;
+    if (offBtn) offBtn.disabled = disabled;
+}
+
+function startPowerCooldown(plug, seconds) {
+    const onBtn = document.getElementById(`${plug}On`);
+    const offBtn = document.getElementById(`${plug}Off`);
+    if (!onBtn || !offBtn) return;
+
+    clearInterval(powerTimers[plug]);
+    let left = seconds;
+
+    const update = () => {
+        if (left > 0) {
+            onBtn.disabled = true;
+            offBtn.disabled = true;
+            onBtn.textContent = `ON (${left}s)`;
+            offBtn.textContent = `OFF (${left}s)`;
+        } else {
+            clearInterval(powerTimers[plug]);
+            onBtn.disabled = false;
+            offBtn.disabled = false;
+            onBtn.textContent = 'ON';
+            offBtn.textContent = 'OFF';
+        }
+    };
+
+    update();
+    powerTimers[plug] = setInterval(() => {
+        left--;
+        update();
+    }, 1000);
+}
 
 function toggleSafeguard() {
     let safeguardOverride;
