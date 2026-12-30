@@ -137,6 +137,7 @@ export async function vlcSzuffle(req, res) {
         const state = req.query.state;
         if (req.method === 'GET') {
             if (state === 'check') return res.status(200).send(szuffle);
+            return res.status(405).send('Nie ta metoda!');
         } else if (req.method !== 'POST') {
             return res.status(405).send('Nie ta metoda!');
         }

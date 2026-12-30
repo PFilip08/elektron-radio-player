@@ -23,7 +23,7 @@ export async function downloadSong(req, res) {
         }
         if (!uri) return res.status(400).send('Nie podano linku!');
         const downloadStatus = await downloader(uri, false, path);
-        if (!downloadStatus.includes('Pobrano') || downloadStatus === undefined) return res.status(500).send(downloadStatus);
+        if (!downloadStatus || !downloadStatus.includes('Pobrano')) return res.status(500).send(downloadStatus);
         return res.status(201).send('gut; '+downloadStatus);
     } catch (e) {
         logger('verbose', 'Wystąpił błąd podczas próby pobrania pliku', 'LocalAPI - downloadSong');
@@ -40,8 +40,8 @@ export async function downloadAndPlay(req, res) {
     try {
         logger('log', `Otrzymano request od ${sterylizatorIP(req.connection.remoteAddress)} ${req.get('User-Agent')}!`, 'LocalAPI - downloadAndPlay');
         const uri = req.query.uri;
-        const downloadStatus = await downloader(uri);
         if (!uri) return res.status(400).send('Nie podano linku!');
+        const downloadStatus = await downloader(uri);
         if (!downloadStatus.includes('Pobrano')) return res.status(500).send(downloadStatus);
         const trackInfo = await getTrackInfo(uri);
         const urlParts = uri.split('?')[0].split("/");

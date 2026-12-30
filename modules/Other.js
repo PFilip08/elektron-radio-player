@@ -93,8 +93,8 @@ function pathSecurityChecker(filepath, defendingFolder = 'mp3') {
     const rootDirectory = path.resolve(process.cwd(), defendingFolder);
     const resolvedPath = path.resolve(rootDirectory, filepath);
     const relativePath = path.relative(rootDirectory, resolvedPath);
-    if (relativePath === '..' || relativePath.startsWith(`..${path.sep}`)) {
-        logger('warn', yellow(`Próba wyjścia poza katalog ${defendingFolder}!!!`), 'pathSecurityChecker');
+    if (relativePath === '' || relativePath === '..' || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) {
+        logger('warn', yellow(`Próba wyjścia poza katalog ${defendingFolder} lub wskazania katalogu głównego!!!`), 'pathSecurityChecker');
         return 'ROOT_EXIT_ATTEMPT';
     }
     logger('verbose', 'Sprawdzanie rzeczywistej ścieżki na dysku (symlinki)...', 'pathSecurityChecker');

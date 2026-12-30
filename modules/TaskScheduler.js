@@ -92,9 +92,7 @@ async function downloadVotes() {
 
 async function scheduleMinorTasks() {
     logger('verbose', 'Planowanie zadania automatycznej aktualizacji z API...', 'scheduleMinorTasks');
-    schedule.scheduleJob(`scheduleUpdate-siódma - ${new Date().toLocaleString()}`, '0 7 * * 1-5', scheduleUpdate);   // on-air start
-    schedule.scheduleJob(`scheduleUpdate-czwarta - ${new Date().toLocaleString()}`, '0 16 * * 1-5', scheduleUpdate);  // off-air start  
-    schedule.scheduleJob(`scheduleUpdate-północAwoooo - ${new Date().toLocaleString()}`, '0 0 * * *', scheduleUpdate); // zmiana dnia (weekend/wakacje)
+    schedule.scheduleJob(`scheduleUpdate - ${new Date().toLocaleString()}`, '0 0,7,16 * * *', scheduleUpdate); // jedno wystarczy, bo cron ma przecinki i mniej śmieci w taskach
     logger('verbose', 'Planowanie zadania automatycznego usuwania plików...', 'scheduleMinorTasks');
     schedule.scheduleJob(`autoRemoveFiles - ${new Date().toLocaleString()}`, '0 5 * * 1-5', autoRemoveFiles);
     logger('verbose', 'Planowanie zadania automatycznej aktualizacji głosów...', 'scheduleMinorTasks');

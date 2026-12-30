@@ -25,7 +25,7 @@ Funkcja `POST()` służy do uruchomienia całego Automatu skrypt wykonuje instru
 - Uruchamia funkcję [`massSchedule()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/TaskScheduler.js.md#massschedule), która ustawia zadania w playerze, o której ma grać muzyka w harmonogramie i wyświetla komunikat informujący o ustawieniu funkcji:
 
     ![Komunikat o ustawieniu harmonogramu](https://i.imgur.com/UnezZCp.png)
-- Uruchamia funkcję [`checkUpdate()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ApiConnector.js.md#checkupdate), która pobiera pierwsze dane z serwera a potem ustawia funkcje [`scheduleUpdate()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ApiConnector.js.md#scheduleupdate), która uruchamia się co sekundę a po tym wyświetla komunikat:
+- Uruchamia funkcję [`checkUpdate()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ApiConnector.js.md#checkupdate), która pobiera pierwsze dane z serwera a potem uruchamia funkcję [`scheduleUpdate()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ApiConnector.js.md#scheduleupdate), która ustawia interwał odpytywania API, a po tym wyświetla komunikat:
 
     ![Komunikat o ustawieniu sprawdzania aktualizacji](https://i.imgur.com/Akm8cAd.png)
 - Pod koniec funkcja `POST()` wyświetli komunikat o treści:

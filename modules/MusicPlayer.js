@@ -8,7 +8,7 @@ import VLC from 'vlc-client';
 import {checkIfVLConVotes, uint8ArrayToBase64} from './Other.js';
 import {szuffle} from "../api/controllers/actions.controller.js";
 
-const vlc = ['-I', 'http', '--http-host', '0.0.0.0', '--http-port', String(process.env.VLC_PORT || 4212), '--http-password', process.env.VLC_PASSWORD, '--one-instance'];
+const vlc = ['-I', 'http', '--http-host', '0.0.0.0', '--http-port', String(process.env.VLC_PORT || 4212), '--http-password', String(process.env.VLC_PASSWORD || 'Taboret1!'), '--one-instance'];
 
 function getPlaylistName(id) {
     logger('verbose', `Pobieranie nazwy playlisty o ID: ${parseInt(id)}`, 'getPlaylistName');

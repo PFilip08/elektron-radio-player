@@ -125,10 +125,7 @@ W przypadku błędu podczas pobierania głosów w schedulerze błąd zostaje zap
 
 Funkcja ta planuje stałe zadania pomocnicze:
 
-- Uruchamianie funkcji [`scheduleUpdate()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ApiConnector.js.md#scheduleupdate), która zmienia interwał odpytywania API:
-  - o godzinie 7:00 od poniedziałku do piątku (start pracy radiowęzła)
-  - o godzinie 16:00 od poniedziałku do piątku (koniec pracy radiowęzła)
-  - codziennie o północy (sprawdzenie zmiany dnia na weekend lub wakacje)
+- Uruchamianie funkcji [`scheduleUpdate()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/ApiConnector.js.md#scheduleupdate), która zmienia interwał odpytywania API codziennie o godzinie `0:00`, `7:00` i `16:00` (jedno zadanie cron `0 0,7,16 * * *` obsługujące zmianę dnia na weekend/wakacje oraz start i koniec pracy radiowęzła).
 - Uruchamianie funkcji automatycznego usuwania plików [`autoRemoveFiles()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/MusicDownloader.js.md#autoremovefiles) codziennie o godzinie 5:00 od poniedziałku do piątku.
 - Uruchamianie aktualizacji głosów o godzinie 6:50 od poniedziałku do piątku, które najpierw pobiera głosy przez [`downloadVotes()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/TaskScheduler.js.md#downloadvotes), a następnie ponownie planuje zadania funkcją [`massSchedule()`](https://github.com/PFilip08/elektron-radio-player/blob/master/docs/Dokumentacja%20Funkcji/TaskScheduler.js.md#massschedule).
 
