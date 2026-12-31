@@ -24,7 +24,7 @@ function performAction(url, params = {}) {
             const data = await response.text();
             if (powerPlug && typeof startPowerCooldown === 'function') {
                 if (response.ok) {
-                    startPowerCooldown(powerPlug, 10);
+                    startPowerCooldown(powerPlug, 5);
                 } else if (response.status === 429) {
                     const retry = parseInt(response.headers.get('Retry-After'), 10);
                     if (retry > 0) {

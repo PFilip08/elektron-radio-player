@@ -12,7 +12,7 @@ const mixerURI = `http://${process.env.MIXER}/cm?cmnd=`;
 const httpAgent = new http.Agent();
 const wzmakApi = createPlugApi('WZMAK_AUTH');
 const mixerApi = createPlugApi('MIXER_AUTH');
-const TOGGLE_COOLDOWN_MS = 10_000;
+const TOGGLE_COOLDOWN_MS = 5_000;
 const lastToggleTime = {
     wzmak: -Infinity,
     mixer: -Infinity
