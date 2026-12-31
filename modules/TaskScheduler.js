@@ -1,6 +1,6 @@
 import schedule from "node-schedule";
 import {killPlayer, killPlayerForce, pausePlayer, playOnDemand, playPlayer, playPlaylist, getPlayingSong} from "./MusicPlayer.js";
-import {getApiData, messageCounter} from "./ApiConnector.js";
+import {getApiData, scheduleUpdate, messageCounter} from "./ApiConnector.js";
 import {autoRemoveFiles, downloader, getTrackInfo} from "./MusicDownloader.js";
 import {logger} from "./Logger.js";
 import {checkIfVLCisRunning, checkIfVLConVotes, sterylizator} from "./Other.js";
@@ -8,6 +8,7 @@ import {getVotesData} from "./VotesConnector.js";
 import { Mutex } from 'async-mutex';
 import {yellow} from 'colorette';
 import { playlistCache } from "../api/controllers/status.controller.js";
+import { DebugSaveToFile } from "./DebugMode.js";
 
 function taskNumber() {
     let n = 0;
@@ -71,16 +72,27 @@ function scheduleVotes(timeStart, timeEnd, id, i) {
 }
 
 async function downloadVotes() {
-    logger('verbose', 'Pobieranie danych z getVotesData', 'massSchedule - downloadVotes');
-    const data = await getVotesData();
-    playlistCache.delete("7"); // usuwanie cache dla playlisty 7, bo głosy się zmieniły
-    if (data === 'brak') {emptyVotes = true; return logger('log', 'Brak danych!!!', 'massSchedule - downloadVotes')}
-    for (let i in data) {
-        await downloader(data[i].uSongs.url, true);
+    try {
+        logger('verbose', 'Pobieranie danych z getVotesData', 'massSchedule - downloadVotes');
+        const data = await getVotesData();
+        playlistCache.delete("7"); // usuwanie cache dla playlisty 7, bo głosy się zmieniły
+        if (data === 'brak') {emptyVotes = true; return logger('log', 'Brak danych!!!', 'massSchedule - downloadVotes')}
+        if (!Array.isArray(data)) return logger('warn', 'Nieprawidłowe dane z getVotesData, pomijanie pobierania głosów...', 'massSchedule - downloadVotes');
+        for (let i in data) {
+            await downloader(data[i].uSongs.url, true);
+        }
+    } catch (e) {
+        logger('error', `Błąd podczas pobierania głosów w schedulerze: ${e.message || e}`, 'massSchedule - downloadVotes');
+        if (global.debugmode === true) {
+            DebugSaveToFile('TaskScheduler', 'downloadVotes', 'catched_error', e);
+            logger('verbose', `Stacktrace został zrzucony do debug/`, 'massSchedule - downloadVotes');
+        }
     }
 }
 
 async function scheduleMinorTasks() {
+    logger('verbose', 'Planowanie zadania automatycznej aktualizacji z API...', 'scheduleMinorTasks');
+    schedule.scheduleJob(`scheduleUpdate - ${new Date().toLocaleString()}`, '0 0,7,16 * * *', scheduleUpdate); // jedno wystarczy, bo cron ma przecinki i mniej śmieci w taskach
     logger('verbose', 'Planowanie zadania automatycznego usuwania plików...', 'scheduleMinorTasks');
     schedule.scheduleJob(`autoRemoveFiles - ${new Date().toLocaleString()}`, '0 5 * * 1-5', autoRemoveFiles);
     logger('verbose', 'Planowanie zadania automatycznej aktualizacji głosów...', 'scheduleMinorTasks');
@@ -124,7 +136,7 @@ let downloaded = false, emptyVotes = false, massScheduleDelayed = false;
 let blockmassSchedule = new Mutex();
 async function massSchedule() {
     if (massScheduleDelayed) {
-        logger('verbose', yellow(console.trace()), 'massSchedule');
+        console.trace();
         logger('warn', 'massSchedule jest już odroczone, pomijanie ponownego uruchamiania...', 'massSchedule');
         return;
     }
@@ -258,7 +270,7 @@ let delayTimer = null;
 async function delayMassScheduleVLC() {
     if (delayTimer) {
         logger('warn', 'Funkcja delayMassScheduleVLC już działa, pomijanie ponownego uruchamiania...', 'delayMassScheduleVLC');
-        logger('verbose', yellow(console.trace()), 'delayMassScheduleVLC');
+        console.trace();
         return;
     }; // już działa
 

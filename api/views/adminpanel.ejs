@@ -1,6 +1,6 @@
 <!-- adminpanel.ejs -->
 <script src="../js/counter.js" async></script>
-<script src="../js/admin.js" async></script>
+<script src="../js/admin.js"></script>
 <a href="/dev/"><img src="/images/buglegs.gif" alt="devpanel" width="50px" style="position: absolute; right: 0; bottom: 0;"/></a>
 <%- include('./partials/recoveryStatus.ejs') %>
 <table>
@@ -83,15 +83,15 @@
     <tr>
         <th>Wzmacniacz</th>
         <td>
-            <button onclick="panelSafeguard('/power/wzmak', { action: 'on' })">ON</button>
-            <button onclick="performAction('/power/wzmak', { action: 'off' })">OFF</button>
+            <button id="wzmakOn" onclick="panelSafeguard('/power/wzmak', { action: 'on' })">ON</button>
+            <button id="wzmakOff" onclick="performAction('/power/wzmak', { action: 'off' })">OFF</button>
         </td>
     </tr>
     <tr>
         <th>Mixer</th>
         <td>
-            <button onclick="performAction('/power/mixer', { action: 'on' })">ON</button>
-            <button onclick="performAction('/power/mixer', { action: 'off' })">OFF</button>
+            <button id="mixerOn" onclick="performAction('/power/mixer', { action: 'on' })">ON</button>
+            <button id="mixerOff" onclick="performAction('/power/mixer', { action: 'off' })">OFF</button>
         </td>
     </tr>
     <tr>

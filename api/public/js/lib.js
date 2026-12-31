@@ -10,13 +10,34 @@ function performAction(url, params = {}) {
     let metoda = 'POST';
     const queryString = new URLSearchParams(params).toString();
     const iframe = document.getElementById('res');
+    const powerPlug = url === '/power/wzmak' ? 'wzmak' : (url === '/power/mixer' ? 'mixer' : null);
     if (url.startsWith('/dev/api')) {
         metoda = 'GET';
     } else if (url.startsWith('/dev/schedules/removeTask') || url.startsWith('/votes/delmp3')) {
         metoda = 'DELETE';
     }
+    if (powerPlug && typeof setPowerButtonsDisabled === 'function') {
+        setPowerButtonsDisabled(powerPlug, true);
+    }
     fetch(`${url}?${queryString}`, { method: metoda })
-        .then(response => response.text())
+        .then(async response => {
+            const data = await response.text();
+            if (powerPlug && typeof startPowerCooldown === 'function') {
+                if (response.ok) {
+                    startPowerCooldown(powerPlug, 5);
+                } else if (response.status === 429) {
+                    const retry = parseInt(response.headers.get('Retry-After'), 10);
+                    if (retry > 0) {
+                        startPowerCooldown(powerPlug, retry);
+                    } else {
+                        setPowerButtonsDisabled(powerPlug, false);
+                    }
+                } else {
+                    setPowerButtonsDisabled(powerPlug, false);
+                }
+            }
+            return data;
+        })
         .then(data => {
             console.log('Akcja wykonana:', data);
             iframe.contentWindow.document.open();
@@ -24,6 +45,9 @@ function performAction(url, params = {}) {
             iframe.contentWindow.document.close();
         })
         .catch(error => {
+            if (powerPlug && typeof setPowerButtonsDisabled === 'function') {
+                setPowerButtonsDisabled(powerPlug, false);
+            }
             console.error('Błąd:', error);
             alert('Wystąpił błąd podczas wykonywania akcji.\nSkontaktuj się z Działem Taboretów.');
         });
